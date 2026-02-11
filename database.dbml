@@ -1,0 +1,69 @@
+// Story Generator - Database Schema (DBML)
+// Docs: https://dbml.dbdiagram.io/docs
+// MongoDB collections represented as relational model for diagram
+
+Table users {
+  id varchar [primary key, note: 'MongoDB ObjectId']
+  email varchar [unique, not null]
+  username varchar [unique, not null]
+  hashed_password varchar [not null]
+  full_name varchar
+  is_active boolean [default: true]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+}
+
+Table stories {
+  id varchar [primary key, note: 'MongoDB ObjectId']
+  user_id varchar [not null]
+  title varchar [not null]
+  idea text [not null]
+  setting varchar [not null]
+  style varchar [not null]
+  language varchar [default: 'en', note: 'en or ar']
+  status varchar [default: 'draft', note: 'draft, generating, completed, failed']
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+}
+
+Table scenes {
+  id varchar [primary key, note: 'MongoDB ObjectId']
+  story_id varchar [not null]
+  scene_number integer [not null]
+  title varchar [not null]
+  text text [not null]
+  image_metadata_id varchar
+  image_url varchar
+  prompt text [not null]
+  accepted boolean [default: false]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+}
+
+Table character_profiles {
+  id varchar [primary key, note: 'MongoDB ObjectId']
+  story_id varchar [not null]
+  name varchar [not null]
+  description text [not null]
+  appearance json [note: 'hair, clothes, colors, etc.']
+  personality text [not null]
+  created_at timestamp [default: `now()`]
+}
+
+Table image_metadata {
+  id varchar [primary key, note: 'MongoDB ObjectId']
+  scene_id varchar [not null]
+  image_url varchar [not null]
+  prompt text [not null]
+  negative_prompt text
+  generation_params json [note: 'width, height, steps, guidance_scale']
+  status varchar [default: 'pending', note: 'pending, completed, failed']
+  created_at timestamp [default: `now()`]
+}
+
+// Relationships
+Ref: users.id < stories.user_id
+Ref: stories.id < scenes.story_id
+Ref: stories.id < character_profiles.story_id
+Ref: scenes.id < image_metadata.scene_id
+Ref: image_metadata.id > scenes.image_metadata_id
